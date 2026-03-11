@@ -26,6 +26,8 @@ message(STATUS "MTP to support: STOMP:${ENABLE_STOMP} MQTT:${ENABLE_MQTT} COAP:$
 add_executable(obuspa
     src/core/main.c)
 
+set_target_properties(obuspa PROPERTIES ENABLE_EXPORTS ON)
+
 target_include_directories(obuspa
   PRIVATE
     src
