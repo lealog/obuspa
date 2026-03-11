@@ -1,6 +1,42 @@
+# Build artifacts
+*.o
+*.lo
+*.la
+*.libs/
+.deps/
+build/
+local_install/
+
+# Autotools generated files
+Makefile
+Makefile.in
+aclocal.m4
+autom4te.cache/
+compile
+config.guess
+config.h
+config.h.in
+config.log
+config.status
+config.sub
+configure
+depcomp
+install-sh
+libtool
+ltmain.sh
+m4/*.m4
+!m4/ax_*.m4  # Keep custom macros if any
+missing
+stamp-h1
+
+# IDEs and OS
+.idea/
+.vscode/
+*.swp
+*.bak
+.DS_Store
+
+# Coverage
 *.gcno
 *.gcda
 *.gcov
-.DS_Store
-build/
-local_install/
