@@ -400,13 +400,14 @@ void GetParameterGroup(int group_id, group_get_vector_t *ggv, int_vector_t *iv, 
     err = get_group_cb(group_id, &params);
     if (err != USP_ERR_OK)
     {
-        // Mark all results for params in this group with an error
+        // Mark all results for params in this group with an error.
+        // Use the actual error code returned by the callback (not always 7003).
         usp_err_msg = USP_ERR_GetMessage();
         for (i=0; i < chunk_size; i++)
         {
             index = iv->vector[start_index + i];
             gge = &ggv->vector[index];
-            gge->err_code = USP_ERR_INTERNAL_ERROR;
+            gge->err_code = err;
 
             // Assign an error message to this param
             if (usp_err_msg[0] != '\0')

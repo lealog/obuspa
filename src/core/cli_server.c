@@ -726,6 +726,12 @@ int ExecuteCli_Get(str_vector_t *args)
             USP_ASSERT(gge->value != NULL);
             SendCliResponse("%s => %s\n", gge->path, gge->value);
         }
+        else if (gge->err_code == USP_ERR_OBJECT_DOES_NOT_EXIST && ggv.num_entries > 1)
+        {
+            // Silently omit dead paths only from multi-param (wildcard) GETs. A
+            // single-path GET must still surface the error so the CLI caller sees
+            // a proper USP response instead of a blank line.
+        }
         else
         {
             SendCliResponse("ERROR: %d retrieving %s (%s)\n", gge->err_code, gge->path, gge->err_msg);

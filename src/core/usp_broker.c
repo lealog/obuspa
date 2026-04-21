@@ -1546,7 +1546,18 @@ int USP_BROKER_DirectGetForCli(char *path, combined_role_t *combined_role)
     GROUP_GET_VECTOR_Init(&ggv);
 
     ret = USP_BROKER_AttemptDirectGet(path, &unresolved_params, &group_ids, &resolved_params, combined_role, FULL_DEPTH);
-    if (ret == USP_ERR_OK)
+    if (ret != USP_ERR_OK)
+    {
+        // Path resolution failed. If the path simply isn't in the schema (7026), report
+        // it as OBJECT_DOES_NOT_EXIST (7016) instead — for dynamically-discovered
+        // paths purged after a provider crash, "object no longer exists" is a more
+        // accurate semantic than "invalid path syntax" from the caller's point of view.
+        int reported = (ret == USP_ERR_INVALID_PATH) ? USP_ERR_OBJECT_DOES_NOT_EXIST : ret;
+        USP_SNPRINTF(buf, sizeof(buf), "ERROR: %d retrieving %s (Object does not exist)\n",
+                     reported, path);
+        CLI_SERVER_SendResponse(buf);
+    }
+    else
     {
         // Print out the values of all parameters retrieved
         for (i=0; i < resolved_params.num_entries; i++)
@@ -1576,12 +1587,20 @@ int USP_BROKER_DirectGetForCli(char *path, combined_role_t *combined_role)
                 {
                     USP_ASSERT(gge->value != NULL);
                     USP_SNPRINTF(buf, sizeof(buf), "%s => %s\n", gge->path, gge->value);
+                    CLI_SERVER_SendResponse(buf);
+                }
+                else if (gge->err_code == USP_ERR_OBJECT_DOES_NOT_EXIST && ggv.num_entries > 1)
+                {
+                    // Silently omit dead paths from multi-param (wildcard) GETs — the
+                    // provider is gone, a background purge is scheduled, and the rest
+                    // of the entries are still valid. For single-path GETs we fall
+                    // through and surface the error so the caller isn't left guessing.
                 }
                 else
                 {
                     USP_SNPRINTF(buf, sizeof(buf), "ERROR: %d retrieving %s (%s)\n", gge->err_code, gge->path, gge->err_msg);
+                    CLI_SERVER_SendResponse(buf);
                 }
-                CLI_SERVER_SendResponse(buf);
             }
         }
     }
