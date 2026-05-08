@@ -1,3 +1,11 @@
+# macOS
+.DS_Store
+
+# JetBrains IDE (CLion, IntelliJ, etc.)
+.idea/
+cmake-build-*/
+*.iml
+
 # autoconf artifacts
 Makefile
 Makefile.in
